@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <title>EcoIA — Assistente de Reciclagem</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root{--bg:#0b1120;--panel:#111c30;--panel2:#17243a;--text:#f8fafc;--muted:#94a3b8;--green:#10b981;--green2:#34d399;--line:rgba(255,255,255,.09);--red:#fb7185}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 50% -20%,#123b36 0,#0b1120 42%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:520px;min-height:100vh;margin:auto;position:relative;padding-bottom:88px}
+    header{padding:20px 20px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(11,17,32,.9);backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(135deg,#10b981,#047857);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 24px #10b98130}
+    .brand strong{display:block;font-size:17px}.status{font-size:11px;color:var(--green2);margin-top:3px}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+    .pill{border:1px solid #10b98155;background:#10b98112;color:var(--green2);padding:7px 10px;border-radius:30px;font-size:11px;font-weight:700}
+    main{padding:18px 18px 24px}.screen{display:none}.screen.active{display:block}
+    .hero{padding:18px 4px 22px;text-align:center}.earth{width:170px;height:170px;margin:8px auto 22px;border-radius:50%;display:grid;place-items:center;font-size:92px;background:radial-gradient(circle at 35% 30%,#164e45,#0d292d 58%,#0b1120 72%);box-shadow:0 0 55px #10b98126,inset 0 0 35px #10b98125;animation:float 5s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(-8px) rotate(4deg)}}
+    .eyebrow{font-size:10px;letter-spacing:2px;color:var(--green2);font-weight:800}.hero h1{font-size:32px;line-height:1.12;margin:10px 0}.hero h1 span{color:var(--green2)}.muted{color:var(--muted);line-height:1.55;font-size:13px}
+    .primary,.secondary,.icon-btn{border:0;border-radius:14px;padding:14px 16px;font-weight:750}.primary{background:linear-gradient(135deg,#34d399,#10b981);color:#05251d;width:100%;box-shadow:0 10px 25px #10b98120}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.primary:disabled{opacity:.55;cursor:wait}
+    .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}.feature{background:linear-gradient(145deg,#17283b,#111c30);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;color:var(--text);min-height:116px}.feature .ico{font-size:25px}.feature b{display:block;margin:9px 0 4px;font-size:14px}.feature small{color:var(--muted);font-size:11px;line-height:1.4}
+    .section-title{font-size:23px;margin:8px 0 5px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0}
+    .chat-box{height:min(54vh,490px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:8px 2px 14px}
+    .bubble{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}.bubble.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}.bubble.user{align-self:flex-end;background:#0c765b;color:#f0fdf4;border-bottom-right-radius:5px}.bubble img{max-width:100%;border-radius:10px;display:block;margin-bottom:8px}.bubble .time{display:block;color:#cbd5e1aa;font-size:10px;margin-top:6px}
+    .composer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;gap:8px;align-items:flex-end}.composer textarea{background:transparent;color:var(--text);border:0;outline:0;resize:none;min-height:42px;max-height:110px;flex:1;padding:10px 6px;font-size:13px}.send{width:43px;height:43px;border:0;border-radius:13px;background:var(--green);color:#04251d;font-size:19px;font-weight:900}.tool-row{display:flex;gap:8px;margin-top:9px;align-items:center}.tool-btn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:9px 11px;font-size:12px}.hint{font-size:11px;color:var(--muted);margin:9px 2px}
+    .preview{display:none;align-items:center;gap:10px;background:#0d1829;border:1px solid var(--line);border-radius:14px;padding:9px;margin:9px 0}.preview.show{display:flex}.preview img{width:55px;height:55px;object-fit:cover;border-radius:10px}.preview span{font-size:12px;flex:1;overflow-wrap:anywhere}.preview button{background:transparent;border:0;color:var(--red);font-size:18px}
+    .history-item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0}.history-item .meta{color:var(--muted);font-size:10px;margin-bottom:6px}.history-item strong{font-size:13px}.history-item p{font-size:12px;color:#cbd5e1;margin:7px 0 0;white-space:pre-wrap}.history-actions{display:flex;justify-content:flex-end;margin-top:12px}
+    .guide-item{display:flex;gap:13px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:15px;margin:10px 0}.color-dot{width:34px;height:34px;border-radius:50%;flex-shrink:0}.guide-item b{font-size:13px}.guide-item p{font-size:11px;color:var(--muted);margin:4px 0 0}
+    nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:75px;background:rgba(15,23,42,.96);backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:10;padding-bottom:env(safe-area-inset-bottom)}nav button{width:20%;border:0;background:transparent;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}nav button span{font-size:20px}nav button.active{color:var(--green2)}
+    .empty{text-align:center;color:var(--muted);padding:32px 15px;font-size:13px}.alert{padding:11px 13px;border-radius:12px;background:#7f1d1d33;border:1px solid #fb718555;color:#fecaca;font-size:12px;line-height:1.5;margin:10px 0;display:none}
+    .loading{color:var(--green2);font-size:12px;padding:8px}.footnote{font-size:10px;color:#64748b;line-height:1.5;text-align:center;margin:18px 8px}
+
+    .impact-hero{background:linear-gradient(135deg,#064e3b,#0f766e);border:1px solid #34d39944;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+    .impact-hero .eyebrow{color:#a7f3d0}.impact-hero h3{font-size:22px;margin:8px 0}.impact-hero p{color:#d1fae5;font-size:12px;line-height:1.5;margin:0}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+    .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+    .stat-card .stat-icon{font-size:21px}.stat-card .stat-number{font-size:27px;font-weight:850;margin:8px 0 3px;color:var(--green2);font-variant-numeric:tabular-nums}
+    .stat-card .stat-label{font-size:11px;color:var(--muted);line-height:1.35}
+    .chart-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:13px 0}
+    .chart-title{font-size:14px;font-weight:800;margin:0 0 14px}
+    .week-chart{height:128px;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;padding:4px 2px 0;border-bottom:1px solid var(--line)}
+    .week-col{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+    .week-bar-wrap{height:92px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+    .week-bar{width:min(28px,75%);min-height:3px;background:linear-gradient(180deg,#34d399,#059669);border-radius:7px 7px 2px 2px;transition:height .25s}
+    .week-day{font-size:10px;color:var(--muted)}
+    .material-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+    .material-name{font-size:12px;flex:1}.material-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .material-track{height:7px;background:#263449;border-radius:20px;overflow:hidden;margin-top:5px}
+    .material-fill{height:100%;background:linear-gradient(90deg,#10b981,#6ee7b7);border-radius:20px}
+    .impact-note{font-size:11px;line-height:1.5;color:var(--muted);padding:12px;background:#17243a;border-radius:12px;margin:12px 0}
+    .install-card{background:#102c28;border:1px solid #10b98155;border-radius:16px;padding:15px;margin:14px 0}
+    .install-card p{font-size:12px;color:#cbd5e1;line-height:1.5}
+    .empty-chart{text-align:center;color:var(--muted);font-size:12px;padding:25px 8px}
+    .nav-install{display:none}
+
+    @media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100vh - 40px);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#0b1120}nav{bottom:20px;border-radius:0 0 24px 24px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">♻️</div><div><strong>EcoIA</strong><div class="status">Assistente de reciclagem</div></div></div>
+    <div class="pill">IA • Gemini</div>
+  </header>
+
+  <main>
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="earth">🌎</div>
+        <div class="eyebrow">PEQUENAS ATITUDES, GRANDE IMPACTO</div>
+        <h1>Cuide do planeta.<br><span>Recicle melhor.</span></h1>
+        <p class="muted">Fotografe um objeto ou converse com a EcoIA para descobrir como descartar cada material corretamente.</p>
+        <button class="primary" onclick="openScreen('chat')">💬 Conversar com a EcoIA</button>
+      </div>
+      <div class="feature-grid">
+        <button class="feature" onclick="openScreen('chat');document.getElementById('message').focus()"><div class="ico">💬</div><b>Tirar uma dúvida</b><small>Pergunte sobre reciclagem e descarte.</small></button>
+        <button class="feature" onclick="openScreen('chat');document.getElementById('imageInput').click()"><div class="ico">📷</div><b>Escanear objeto</b><small>Envie uma foto para identificar o material.</small></button>
+        <button class="feature" onclick="openScreen('impact')"><div class="ico">🌎</div><b>Meu impacto</b><small>Acompanhe suas atividades sustentáveis.</small></button>
+        <button class="feature" onclick="openScreen('history')"><div class="ico">🕘</div><b>Meu histórico</b><small>Revise suas consultas anteriores.</small></button>
+        <button class="feature" onclick="openScreen('guide')"><div class="ico">♻️</div><b>Guia de lixeiras</b><small>Consulte as cores da coleta seletiva.</small></button>
+      </div>
+      <p class="footnote">As orientações podem variar conforme a coleta seletiva disponível na sua cidade. Em caso de dúvida, consulte o serviço municipal de limpeza urbana.</p>
+    </section>
+
+    <section id="chat" class="screen">
+      <h2 class="section-title">Converse com a EcoIA</h2>
+      <p class="muted">Faça uma pergunta ou envie uma foto do objeto que deseja descartar.</p>
+      <div id="chatError" class="alert"></div>
+      <div id="chatBox" class="chat-box" aria-live="polite">
+        <div class="bubble bot">Olá! 🌱 Sou a EcoIA. Posso ajudar a identificar materiais, indicar a lixeira correta e explicar como fazer o descarte.</div>
+      </div>
+      <div id="imagePreview" class="preview"><img id="previewImg" alt="Prévia da imagem"><span id="previewName"></span><button type="button" onclick="clearImage()" aria-label="Remover imagem">×</button></div>
+      <div class="composer">
+        <textarea id="message" rows="1" placeholder="Digite sua pergunta..." aria-label="Sua pergunta"></textarea>
+        <button class="send" id="sendButton" onclick="sendMessage()" aria-label="Enviar">➤</button>
+      </div>
+      <div class="tool-row">
+        <button class="tool-btn" onclick="document.getElementById('imageInput').click()">📎 Escolher foto</button>
+        <button class="tool-btn" onclick="document.getElementById('cameraInput').click()">📷 Tirar foto</button>
+        <input id="imageInput" type="file" accept="image/*" hidden>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div class="hint">Formatos aceitos: JPG, PNG e WEBP. Envie uma imagem nítida, com o objeto bem visível.</div>
+    </section>
+
+    <section id="history" class="screen">
+      <h2 class="section-title">Meu histórico</h2>
+      <p class="muted">Consultas realizadas neste navegador.</p>
+      <div class="history-actions"><button class="tool-btn" onclick="clearHistory()">Limpar histórico</button></div>
+      <div id="historyList"></div>
+    </section>
+
+
+    <section id="impact" class="screen">
+      <h2 class="section-title">Meu impacto 🌎</h2>
+      <p class="muted">Acompanhe sua participação e suas atividades sustentáveis na EcoIA.</p>
+      <div class="impact-hero">
+        <div class="eyebrow">CADA ATITUDE CONTA</div>
+        <h3 id="impactGreeting">Você está fazendo a diferença!</h3>
+        <p>Aprender a separar os resíduos é um passo importante para consumir e descartar com mais consciência.</p>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-icon">🌱</div><div class="stat-number" id="statTotal">0</div><div class="stat-label">Consultas realizadas</div></article>
+        <article class="stat-card"><div class="stat-icon">📷</div><div class="stat-number" id="statPhotos">0</div><div class="stat-label">Fotos analisadas</div></article>
+        <article class="stat-card"><div class="stat-icon">💬</div><div class="stat-number" id="statQuestions">0</div><div class="stat-label">Perguntas feitas</div></article>
+        <article class="stat-card"><div class="stat-icon">♻️</div><div class="stat-number" id="statMaterials">0</div><div class="stat-label">Consultas sobre materiais</div></article>
+      </div>
+      <div class="chart-card">
+        <h3 class="chart-title">Sua atividade nos últimos 7 dias</h3>
+        <div id="weekChart" class="week-chart" aria-label="Gráfico de consultas dos últimos sete dias"></div>
+      </div>
+      <div class="chart-card">
+        <h3 class="chart-title">Materiais mais pesquisados</h3>
+        <div id="materialStats"></div>
+      </div>
+      <div class="install-card" id="installCard">
+        <strong>📲 Leve a EcoIA com você</strong>
+        <p>Adicione o aplicativo à tela inicial do seu celular para abrir como um app.</p>
+        <button class="primary" id="installButton" type="button">Instalar EcoIA</button>
+        <p id="installHelp" style="margin-bottom:0">Se o botão não aparecer, use o menu de compartilhamento ou do navegador e escolha “Adicionar à tela inicial”.</p>
+      </div>
+      <div class="impact-note">ℹ️ Estes números representam o uso da EcoIA neste dispositivo. Uma consulta ou identificação não comprova que o material foi coletado ou reciclado. Os dados ficam salvos localmente neste navegador.</div>
+    </section>
+
+    <section id="guide" class="screen">
+      <h2 class="section-title">Guia de reciclagem</h2>
+      <p class="muted">Cores de referência da coleta seletiva brasileira.</p>
+      <div class="guide-item"><div class="color-dot" style="background:#3b82f6"></div><div><b>Papel — Azul</b><p>Jornais, revistas, folhas e caixas limpas e secas.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#ef4444"></div><div><b>Plástico — Vermelho</b><p>Garrafas PET, potes, embalagens e sacolas limpas.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#22c55e"></div><div><b>Vidro — Verde</b><p>Garrafas e frascos. Embale cacos para evitar acidentes.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#eab308"></div><div><b>Metal — Amarelo</b><p>Latas, tampinhas e embalagens metálicas.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#f97316"></div><div><b>Resíduos perigosos — Laranja</b><p>Na padronização brasileira, resíduos perigosos. Pilhas, baterias e eletrônicos exigem pontos de coleta específicos.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#795548"></div><div><b>Orgânicos — Marrom</b><p>Restos de alimentos e resíduos orgânicos, conforme a coleta local.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#a855f7"></div><div><b>Resíduos radioativos — Roxo</b><p>Descarte especializado; nunca coloque no lixo comum.</p></div></div>
+      <div class="guide-item"><div class="color-dot" style="background:#111827;border:1px solid #64748b"></div><div><b>Madeira — Preto</b><p>Resíduos de madeira, conforme a coleta seletiva disponível.</p></div>
+      <div class="guide-item"><div class="color-dot" style="background:#64748b"></div><div><b>Resíduo geral — Cinza</b><p>Material não reciclável ou contaminado, conforme a coleta local.</p></div></div></div>
+      <p class="footnote">A cor da lixeira não substitui as regras do serviço de coleta da sua região. Orgânicos podem ter coleta específica, compostagem ou regras locais.</p>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-screen="home" onclick="openScreen('home')"><span>⌂</span>Início</button>
+    <button data-screen="chat" onclick="openScreen('chat')"><span>💬</span>EcoIA</button>
+    <button data-screen="impact" onclick="openScreen('impact')"><span>🌎</span>Impacto</button>
+    <button data-screen="history" onclick="openScreen('history')"><span>↺</span>Histórico</button>
+    <button data-screen="guide" onclick="openScreen('guide')"><span>📖</span>Guia</button>
+  </nav>
+</div>
+
+<script>
+  // 1) COLE AQUI A URL DE PRODUÇÃO DO WEBHOOK DO N8N.
+  // Não use a Test URL. Depois de configurar o fluxo, publique-o no n8n.
+  const WEBHOOK_URL = "https://programacao.app.n8n.cloud/webhook/mensagem-app";
+
+  const STORAGE_KEY = "ecoia_historico_v1";
+  let selectedImage = null;
+  let busy = false;
+
+  function openScreen(name) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(name).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
+    if (name === "history") renderHistory();
+    if (name === "impact") renderImpact();
+    if (name === "chat") setTimeout(() => document.getElementById("message").focus(), 100);
+  }
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch { return []; }
+  }
+
+  function saveHistory(entry) {
+    const items = getHistory();
+    items.unshift(entry);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 60)));
+    } catch (e) {
+      // Se o armazenamento estiver cheio, mantém o histórico sem a miniatura.
+      const compact = {...entry};
+      delete compact.image;
+      items[0] = compact;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 60))); }
+      catch { showError("O armazenamento do navegador está cheio. Apague parte do histórico."); }
+    }
+  }
+
+  function makeSmallThumbnail(file) {
+    return new Promise(resolve => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 420;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.58));
+        };
+        img.onerror = () => resolve(null);
+        img.src = reader.result;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+
+  function classifyMaterial(item) {
+    const text = ((item.question || "") + " " + (item.answer || "")).toLowerCase();
+    const rules = [
+      ["Plástico", /pl[aá]stic|pet\b|polietileno|polipropileno/],
+      ["Papel", /papel|papel[aã]o|cart[aã]o/],
+      ["Vidro", /vidro|garrafa de vidro|frasco/],
+      ["Metal", /metal|alum[ií]nio|lata|a[cç]o/],
+      ["Orgânicos", /org[aâ]nic|restos? de comida|alimento|casca de fruta/],
+      ["Eletrônicos", /eletr[oô]nic|bateria|pilha|celular|computador/],
+      ["Outros", /madeira|tecido|roupa|borracha|isopor/]
+    ];
+    for (const [name, pattern] of rules) if (pattern.test(text)) return name;
+    return "Não classificado";
+  }
+
+  function renderImpact() {
+    const items = getHistory();
+    const photos = items.filter(x => x.type === "image").length;
+    const questions = items.filter(x => x.type !== "image").length;
+    const classified = items.filter(x => classifyMaterial(x) !== "Não classificado").length;
+    document.getElementById("statTotal").textContent = items.length;
+    document.getElementById("statPhotos").textContent = photos;
+    document.getElementById("statQuestions").textContent = questions;
+    document.getElementById("statMaterials").textContent = classified;
+
+    const week = [];
+    const today = new Date();
+    for (let offset = 6; offset >= 0; offset--) {
+      const date = new Date(today);
+      date.setHours(0,0,0,0);
+      date.setDate(date.getDate() - offset);
+      const count = items.filter(item => {
+        const d = new Date(item.date);
+        return !Number.isNaN(d.getTime()) && d.toDateString() === date.toDateString();
+      }).length;
+      week.push({label: date.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""), count});
+    }
+    const max = Math.max(1, ...week.map(d => d.count));
+    document.getElementById("weekChart").innerHTML = week.map(d => `
+      <div class="week-col">
+        <div class="week-bar-wrap"><div class="week-bar" title="${d.count} consulta(s)" style="height:${d.count ? Math.max(7, d.count/max*100) : 3}%"></div></div>
+        <div class="week-day">${escapeHTML(d.label)}</div>
+      </div>`).join("");
+
+    const counts = {};
+    items.forEach(item => {
+      const name = classifyMaterial(item);
+      if (name !== "Não classificado") counts[name] = (counts[name] || 0) + 1;
+    });
+    const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,6);
+    const materialBox = document.getElementById("materialStats");
+    if (!sorted.length) {
+      materialBox.innerHTML = '<div class="empty-chart">Ainda não há materiais suficientes identificados no histórico.<br>Converse com a EcoIA ou envie uma foto para começar.</div>';
+    } else {
+      const top = sorted[0][1];
+      materialBox.innerHTML = sorted.map(([name,count]) => `
+        <div class="material-row">
+          <div style="flex:1;min-width:0">
+            <div class="material-name">${escapeHTML(name)}</div>
+            <div class="material-track"><div class="material-fill" style="width:${Math.max(5,count/top*100)}%"></div></div>
+          </div>
+          <div class="material-count">${count}</div>
+        </div>`).join("");
+    }
+    document.getElementById("impactGreeting").textContent = items.length
+      ? "Você já realizou " + items.length + (items.length === 1 ? " consulta!" : " consultas!")
+      : "Sua jornada sustentável começa aqui!";
+  }
+
+  let deferredInstallPrompt = null;
+  const installButton = document.getElementById("installButton");
+  if (installButton) {
+    installButton.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById("installHelp").textContent =
+          "No Android: abra o menu ⋮ do Chrome e escolha Instalar app ou Adicionar à tela inicial. No iPhone: toque em Compartilhar e depois Adicionar à Tela de Início.";
+      }
+    });
+  }
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.textContent = "Instalar no dispositivo";
+  });
+  window.addEventListener("appinstalled", () => {
+    if (installButton) installButton.textContent = "EcoIA instalada ✓";
+  });
+
+  function formatDate(value) {
+    return new Date(value).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
+  }
+
+  function renderHistory() {
+    const list = document.getElementById("historyList");
+    const items = getHistory();
+    if (!items.length) {
+      list.innerHTML = '<div class="empty">🌱<br><br>Seu histórico ainda está vazio.<br>Faça uma pergunta ou analise uma foto para começar.</div>';
+      return;
+    }
+    list.innerHTML = items.map(item => `
+      <article class="history-item">
+        <div class="meta">${formatDate(item.date)} · ${item.type === "image" ? "📷 Foto" : "💬 Texto"}</div>
+        <strong>${escapeHTML(item.question || "Análise de imagem")}</strong>
+        ${item.image ? `<img src="${item.image}" alt="Foto analisada" style="width:76px;height:76px;object-fit:cover;border-radius:10px;margin-top:8px">` : ""}
+        <p>${escapeHTML(item.answer || "Sem resposta")}</p>
+      </article>`).join("");
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function clearHistory() {
+    if (!confirm("Deseja apagar todo o histórico salvo neste navegador?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    renderHistory();
+  }
+
+  function addBubble(text, who, imageData) {
+    const box = document.getElementById("chatBox");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + who;
+    if (imageData) {
+      const img = document.createElement("img");
+      img.src = imageData;
+      img.alt = "Imagem enviada";
+      bubble.appendChild(img);
+    }
+    const content = document.createElement("div");
+    content.textContent = text;
+    bubble.appendChild(content);
+    box.appendChild(bubble);
+    box.scrollTop = box.scrollHeight;
+    return bubble;
+  }
+
+  function showError(message) {
+    const el = document.getElementById("chatError");
+    el.textContent = message;
+    el.style.display = "block";
+  }
+  function hideError() {
+    const el = document.getElementById("chatError");
+    el.textContent = "";
+    el.style.display = "none";
+  }
+
+  function setSelectedFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { showError("Escolha um arquivo de imagem."); return; }
+    if (file.size > 8 * 1024 * 1024) { showError("A imagem é muito grande. Escolha uma foto de até 8 MB."); return; }
+    selectedImage = file;
+    const preview = document.getElementById("imagePreview");
+    document.getElementById("previewImg").src = URL.createObjectURL(file);
+    document.getElementById("previewName").textContent = file.name;
+    preview.classList.add("show");
+    hideError();
+  }
+
+  function clearImage() {
+    selectedImage = null;
+    document.getElementById("imagePreview").classList.remove("show");
+    document.getElementById("imageInput").value = "";
+    document.getElementById("cameraInput").value = "";
+  }
+
+  document.getElementById("imageInput").addEventListener("change", e => setSelectedFile(e.target.files[0]));
+  document.getElementById("cameraInput").addEventListener("change", e => setSelectedFile(e.target.files[0]));
+
+  async function sendMessage() {
+    if (busy) return;
+    hideError();
+    const field = document.getElementById("message");
+    const question = field.value.trim();
+    if (!question && !selectedImage) { showError("Digite uma pergunta ou escolha uma foto."); return; }
+    if (!WEBHOOK_URL.startsWith("https://")) { showError("Primeiro configure a URL de produção do Webhook no código do aplicativo."); return; }
+
+    const file = selectedImage;
+    const type = file ? "imagem" : "texto";
+    const userText = question || "Identifique este objeto e explique como descartá-lo.";
+    let imagePreviewData = null;
+    if (file) imagePreviewData = URL.createObjectURL(file);
+    addBubble(userText, "user", imagePreviewData);
+    field.value = "";
+    clearImage();
+
+    busy = true;
+    const send = document.getElementById("sendButton");
+    send.disabled = true;
+    const loading = addBubble("A EcoIA está analisando sua solicitação…", "bot");
+    try {
+      // FormData envia texto e, quando houver, a imagem como arquivo.
+      // Não defina Content-Type manualmente: o navegador cria o boundary multipart.
+      const form = new FormData();
+      form.append("tipo", type);
+      form.append("mensagem", userText);
+      if (file) form.append("imagem", file, file.name || "foto.jpg");
+
+      const response = await fetch(WEBHOOK_URL, { method: "POST", body: form });
+      const raw = await response.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { data = { resposta: raw }; }
+      if (!response.ok) throw new Error(data.message || data.error || `O n8n respondeu com erro HTTP ${response.status}.`);
+      const answer = extractAnswer(data);
+      if (!answer) throw new Error("O n8n recebeu a solicitação, mas não devolveu um campo de resposta reconhecível. Confira a saída do nó de IA e do Respond to Webhook.");
+      loading.textContent = answer;
+      const thumbnail = file ? await makeSmallThumbnail(file) : null;
+      saveHistory({date:new Date().toISOString(), type:type === "imagem" ? "image" : "text", question:userText, answer, image:thumbnail});
+    } catch (error) {
+      loading.textContent = "Não consegui concluir a solicitação.";
+      showError(error.message + " Verifique se o fluxo está publicado, se a URL está correta e se o Webhook permite a origem deste aplicativo (CORS).");
+    } finally {
+      busy = false;
+      send.disabled = false;
+      document.getElementById("chatBox").scrollTop = document.getElementById("chatBox").scrollHeight;
+    }
+  }
+
+  function extractAnswer(data) {
+    if (typeof data === "string") return data.trim();
+    if (!data || typeof data !== "object") return "";
+    if (Array.isArray(data)) {
+      for (const item of data) { const answer = extractAnswer(item); if (answer) return answer; }
+      return "";
+    }
+    const direct = [data.resposta, data.text, data.output, data.response, data.message, data.answer];
+    for (const value of direct) {
+      if (typeof value === "string" && value.trim()) return value.trim();
+    }
+    // Alguns nós de IA retornam o texto dentro de content/parts ou em objetos aninhados.
+    for (const key of ["content", "data", "result", "response", "output", "candidates", "parts"]) {
+      if (data[key] !== undefined) {
+        const answer = extractAnswer(data[key]);
+        if (answer) return answer;
+      }
+    }
+    return "";
+  }
+
+
+  // Registra o service worker para permitir instalação e cache básico do app.
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA: não foi possível registrar o service worker.", err));
+    });
+  }
+
+  document.getElementById("message").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+</script>
+</body>
+</html>
