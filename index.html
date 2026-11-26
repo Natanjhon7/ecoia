@@ -140,12 +140,6 @@
         <h3 class="chart-title">Materiais mais pesquisados</h3>
         <div id="materialStats"></div>
       </div>
-      <div class="install-card" id="installCard">
-        <strong>📲 Leve a EcoIA com você</strong>
-        <p>Adicione o aplicativo à tela inicial do seu celular para abrir como um app.</p>
-        <button class="primary" id="installButton" type="button">Instalar EcoIA</button>
-        <p id="installHelp" style="margin-bottom:0">Se o botão não aparecer, use o menu de compartilhamento ou do navegador e escolha “Adicionar à tela inicial”.</p>
-      </div>
       <div class="impact-note">ℹ️ Estes números representam o uso da EcoIA neste dispositivo. Uma consulta ou identificação não comprova que o material foi coletado ou reciclado. Os dados ficam salvos localmente neste navegador.</div>
     </section>
 
@@ -175,8 +169,6 @@
 </div>
 
 <script>
-  // 1) COLE AQUI A URL DE PRODUÇÃO DO WEBHOOK DO N8N.
-  // Não use a Test URL. Depois de configurar o fluxo, publique-o no n8n.
   const WEBHOOK_URL = "https://programacao.app.n8n.cloud/webhook/mensagem-app";
 
   const STORAGE_KEY = "ecoia_historico_v1";
@@ -203,7 +195,6 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 60)));
     } catch (e) {
-      // Se o armazenamento estiver cheio, mantém o histórico sem a miniatura.
       const compact = {...entry};
       delete compact.image;
       items[0] = compact;
@@ -431,8 +422,7 @@
     send.disabled = true;
     const loading = addBubble("A EcoIA está analisando sua solicitação…", "bot");
     try {
-      // FormData envia texto e, quando houver, a imagem como arquivo.
-      // Não defina Content-Type manualmente: o navegador cria o boundary multipart.
+
       const form = new FormData();
       form.append("tipo", type);
       form.append("mensagem", userText);
@@ -465,11 +455,12 @@
       for (const item of data) { const answer = extractAnswer(item); if (answer) return answer; }
       return "";
     }
-    const direct = [data.resposta, data.text, data.output, data.response, data.message, data.answer];
+    
+    const direct = [data.resposta, data.text, data.output, data.response, data.message, data.answer, data.ai_response];
     for (const value of direct) {
       if (typeof value === "string" && value.trim()) return value.trim();
     }
-    // Alguns nós de IA retornam o texto dentro de content/parts ou em objetos aninhados.
+
     for (const key of ["content", "data", "result", "response", "output", "candidates", "parts"]) {
       if (data[key] !== undefined) {
         const answer = extractAnswer(data[key]);
@@ -480,7 +471,6 @@
   }
 
 
-  // Registra o service worker para permitir instalação e cache básico do app.
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA: não foi possível registrar o service worker.", err));
