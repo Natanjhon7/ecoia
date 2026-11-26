@@ -1,29 +1,32 @@
-# EcoIA - Assistente Inteligente de Descarte de Resíduos
+# EcoIA Mobile — versão PWA com painel de impacto
 
-Projeto desenvolvido para as disciplinas de **Projeto de IA** e **Segurança e Otimização de BD**.
+## Arquivos
+- `index.html`: aplicativo EcoIA com chat, análise de fotos, histórico, guia e painel de impacto.
+- `manifest.webmanifest`: configura o nome, ícone e comportamento de instalação.
+- `sw.js`: cache básico para abrir a interface quando a conexão estiver indisponível.
+- `icons/`: ícones do aplicativo.
 
-## 🎯 O Projeto
-O EcoIA é um assistente virtual que ajuda usuários a identificarem a lixeira correta para cada tipo de resíduo. A interface principal é um bot no Telegram (com protótipo de Mini App em HTML) e o motor de IA roda via n8n integrado ao Gemini.
+## Antes de publicar
+1. Abra `index.html` no editor.
+2. Localize `const WEBHOOK_URL =`.
+3. Cole a URL de PRODUÇÃO do seu Webhook n8n que já funciona.
+4. Salve o arquivo.
+5. Publique a pasta inteira em uma hospedagem HTTPS.
 
-## 🏗️ Arquitetura da Versão 1.0
-1. **Telegram:** Interface de conversa com o usuário.
-2. **n8n:** Orquestrador do fluxo (Gatilho -> IA -> Banco -> Resposta).
-3. **Google Gemini (IA):** Processamento de linguagem natural com *System Prompt* restrito ao tema reciclagem.
-4. **Google Sheets:** Banco de dados inicial para auditoria (log de usuário, pergunta, resposta e timestamp).
+## Instalação no Android
+1. Abra o endereço HTTPS no Chrome.
+2. Aguarde o carregamento.
+3. Abra o menu ⋮.
+4. Toque em `Instalar app` ou `Adicionar à tela inicial`.
 
-## 🖥️ Protótipo da Interface (Mobile)
-Desenvolvemos uma interface interativa com globo 3D para ser o futuro Mini App do Telegram. 
-[Acesse o protótipo aqui](https://natanjhon7.github.io/ecoia-miniapp/)
+## Instalação no iPhone
+1. Abra o endereço HTTPS no Safari.
+2. Toque em Compartilhar.
+3. Escolha `Adicionar à Tela de Início`.
 
-## 🚀 Como rodar o projeto
-Como o projeto utiliza n8n (SaaS), a execução local requer:
-1. Criar um bot no BotFather do Telegram e obter o Token.
-2. Obter uma API Key do Google Gemini.
-3. Importar o fluxo (workflow.json) no n8n.
-4. Configurar as credenciais do Telegram, Gemini e Google Sheets nos respectivos nós.
-5. Ativar o workflow.
+## Teste local
+Service Workers e instalação PWA exigem HTTPS ou localhost. Para teste local, use VS Code + Live Server.
 
-## 🔒 Segurança
-* O fluxo conta com validação de entrada para evitar prompt injection.
-* Os logs são anonimizados (ID do Telegram é o único dado de identificação).
-* A IA tem permissão de *append* (escrita apenas) no banco, sem poder deletar registros.
+## Sobre os indicadores
+O painel contabiliza o histórico salvo no navegador deste dispositivo. Ele mede consultas e temas identificados no texto, não comprova reciclagem real, massa reciclada ou redução de CO2.
+O histórico continua local. Para sincronizar entre aparelhos, será necessário adicionar autenticação e banco de dados posteriormente.
